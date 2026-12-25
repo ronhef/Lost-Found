@@ -6,11 +6,14 @@ If they disagree with you or with each other, the brief wins.
 
 ## Course material
 
+**Order of priority: 1. the brief (`a2-llms.txt`), 2. `SPEC.md`, 3. the lecture summaries.**
+Whenever a lecture differs from the brief or from `SPEC.md`, on any topic, follow the brief and `SPEC.md`, and say where they differ.
+One example, not the only case: the lectures teach one Activity with navigation and ViewModel, but this assignment needs an Activity per screen.
+
 - The lecture summaries are in `../Android-Course-Material`, next to this repo, one text file per lecture. They are not in git. If the folder is missing, ask.
 - Before you plan or add anything new, find the lectures that cover it and do it the way they teach. Name the lecture in the plan.
 - When you review code, check it against the lectures too. Name the lecture in each finding that comes from one.
 - If the lectures do not cover something, say so. Do not present your own idea as course material.
-- The brief wins over the lectures: they teach one Activity with navigation and ViewModel, this assignment needs an Activity per screen.
 
 ## Stack
 
@@ -54,6 +57,7 @@ If they disagree with you or with each other, the brief wins.
 
 ## How to work
 
+- Before a plan, new code or a review: read the brief and `SPEC.md`, then the lectures on the topic (see Course material).
 - Plan first. Build one screen at a time, and run the build after each one.
 - Keep the code simple: we must be able to explain every line.
 - When done, list every file you changed, and say what you ran and what you did not.
