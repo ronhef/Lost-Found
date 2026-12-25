@@ -4,6 +4,14 @@ Android app. The spec is `SPEC.md`, the full brief is `a2-llms.txt`. Read both b
 `a2-llms.txt` is not in git: download it from the course page into the project root. If it is missing, ask.
 If they disagree with you or with each other, the brief wins.
 
+## Course material
+
+- The lecture summaries are in `../Android-Course-Material`, next to this repo, one text file per lecture. They are not in git. If the folder is missing, ask.
+- Before you plan or add anything new, find the lectures that cover it and do it the way they teach. Name the lecture in the plan.
+- When you review code, check it against the lectures too. Name the lecture in each finding that comes from one.
+- If the lectures do not cover something, say so. Do not present your own idea as course material.
+- The brief wins over the lectures: they teach one Activity with navigation and ViewModel, this assignment needs an Activity per screen.
+
 ## Stack
 
 - Kotlin, Jetpack Compose, Material 3. One module: `app`.
