@@ -22,6 +22,7 @@ If they disagree with you or with each other, the brief wins.
 - The model holds no Context, Activity or View.
 - `Item` is a data class with `val` fields. Change an item by replacing it with a `copy`.
 - An edit finds the item by its original id, because the id itself can change. The edit screen returns the new id to the details screen.
+- The details screen keeps its current id in `rememberSaveable`, because after an id change the `Intent` still holds the old one.
 - After a delete, the edit screen tells the details screen to close too, so the app lands on the list.
 - Ids are unique. The model refuses a duplicate id, and the screen shows the error.
 
@@ -33,6 +34,7 @@ If they disagree with you or with each other, the brief wins.
 - No side effects in a composable body.
 - Strings in `strings.xml`; colours and text styles from `MaterialTheme`.
 - An id that is not found shows a message, never a crash.
+- Every screen is readable in dark mode and at font size 200%.
 
 ## Never
 
