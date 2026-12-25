@@ -1,6 +1,7 @@
 # Lost & Found (assignment 2)
 
 Android app. The spec is `SPEC.md`, the full brief is `a2-llms.txt`. Read both before you write code.
+`a2-llms.txt` is not in git: download it from the course page into the project root. If it is missing, ask.
 If they disagree with you or with each other, the brief wins.
 
 ## Stack
@@ -17,10 +18,11 @@ If they disagree with you or with each other, the brief wins.
 
 - Each screen is its own Activity, opened with an explicit `Intent`. The brief requires this: do not merge them into one Activity.
 - Pass only the item id between Activities, never the whole item.
-- The data is one in-memory model, an `object` shared by all Activities. Its list is private and exposed read-only; screens change it only through its functions.
+- The data is one in-memory model, an `object` shared by all Activities. Its list is a private `mutableStateListOf`, exposed as a read-only `List<Item>`, so screens redraw when it changes. Screens change it only through its functions.
 - The model holds no Context, Activity or View.
 - `Item` is a data class with `val` fields. Change an item by replacing it with a `copy`.
 - An edit finds the item by its original id, because the id itself can change. The edit screen returns the new id to the details screen.
+- After a delete, the edit screen tells the details screen to close too, so the app lands on the list.
 - Ids are unique. The model refuses a duplicate id, and the screen shows the error.
 
 ## UI and state

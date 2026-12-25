@@ -5,7 +5,8 @@ Users: Colman students who lose or find things on campus.
 
 An item has, in this order on every screen: title, id (text, unique), contact phone, location (where it was lost or found), returned (yes / no).
 Every item shows the same static picture.
-The layout follows the picture in the brief, without its three-dot menu. Every screen except the list has a back arrow.
+Every screen has a title bar: Items List, New Item, Item Details, Edit Item. Every screen except the list has a back arrow. There is no three-dot menu.
+Buttons sit at the bottom: + and Edit on the right; Cancel and Save on New item; Cancel, Delete and Save on Edit item. The picture is at the top of the details and of both forms.
 
 ## Must have
 
@@ -16,7 +17,7 @@ The layout follows the picture in the brief, without its three-dot menu. Every s
 
 ## Rules
 
-- Title, id, phone and location are required. An empty field shows an error and nothing is saved.
+- Title, id, phone and location are required. A field that is empty or only spaces shows an error and nothing is saved.
 - An id that another item already uses shows an error and nothing is saved.
 - After an edit, the list and the details show the new values. Changing the id updates the same item and never creates a second one.
 - After a delete, the app returns to the list and the item is gone.
