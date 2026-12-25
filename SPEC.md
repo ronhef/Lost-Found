@@ -3,23 +3,24 @@
 Goal: a simple board of lost and found items.
 Users: Colman students who lose or find things on campus.
 
-An item has: id (text, unique), title, contact phone, location (where it was lost or found), returned (yes / no).
+An item has, in this order on every screen: title, id (text, unique), contact phone, location (where it was lost or found), returned (yes / no).
 Every item shows the same static picture.
+The layout follows the picture in the brief, without its three-dot menu. Every screen except the list has a back arrow.
 
 ## Must have
 
-1. **Items list:** every item, each row with picture, title, id and a returned checkbox. Tapping the checkbox changes the status without opening the item. Tapping the row opens the details. A button opens New item. An empty list shows a message.
-2. **New item:** a form for all the fields. Save adds the item and returns to the list.
-3. **Item details:** all the fields of the selected item, and a button to edit it.
-4. **Edit item:** changes any field, including the id, or deletes the item.
+1. **Items list:** every item, each row with picture, title, id and a returned checkbox. Tapping the checkbox changes the status without opening the item. Tapping the row opens the details. A + button opens New item. An empty list shows a message.
+2. **New item:** a form for all the fields, with returned not checked at first. Save adds the item and returns to the list. Cancel returns without saving.
+3. **Item details:** all the fields of the selected item, and an Edit button. The returned status is only shown here, not changed.
+4. **Edit item:** changes any field, including the id. Save, Delete and Cancel buttons. Cancel returns to the details without saving.
 
 ## Rules
 
-- Id, title, phone and location are required. An empty field shows an error and nothing is saved.
+- Title, id, phone and location are required. An empty field shows an error and nothing is saved.
 - An id that another item already uses shows an error and nothing is saved.
 - After an edit, the list and the details show the new values. Changing the id updates the same item and never creates a second one.
 - After a delete, the app returns to the list and the item is gone.
-- Leaving a form with Back saves nothing.
+- Leaving a form with Cancel or Back saves nothing.
 - If an item is not found, the screen shows a message and does not crash.
 - Data lives in memory only and is gone when the app closes.
 
