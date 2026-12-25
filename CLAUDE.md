@@ -1,0 +1,49 @@
+# Lost & Found (assignment 2)
+
+Android app. The spec is `SPEC.md`, the full brief is `a2-llms.txt`. Read both before you write code.
+If they disagree with you or with each other, the brief wins.
+
+## Stack
+
+- Kotlin, Jetpack Compose, Material 3. One module: `app`.
+- Versions only in `gradle/libs.versions.toml`.
+
+## Commands
+
+- `./gradlew assembleDebug`
+- `./gradlew test`
+
+## Architecture
+
+- Each screen is its own Activity, opened with an explicit `Intent`. The brief requires this: do not merge them into one Activity.
+- Pass only the item id between Activities, never the whole item.
+- The data is one in-memory model, an `object` shared by all Activities. Its list is private and exposed read-only; screens change it only through its functions.
+- The model holds no Context, Activity or View.
+- `Item` is a data class with `val` fields. Change an item by replacing it with a `copy`.
+- An edit finds the item by its original id, because the id itself can change. The edit screen returns the new id to the details screen.
+- Ids are unique. The model refuses a duplicate id, and the screen shows the error.
+
+## UI and state
+
+- The list is a `LazyColumn` with `key = { it.id }`.
+- Typed text is kept in `rememberSaveable`.
+- Screen composables take values and lambdas. The Activity handles intents and calls the model.
+- No side effects in a composable body.
+- Strings in `strings.xml`; colours and text styles from `MaterialTheme`.
+- An id that is not found shows a message, never a crash.
+
+## Never
+
+- XML layouts, Fragments, AppCompat, Material 2
+- Navigation library, ViewModel, Room or any other database, Firebase
+- `!!`, `GlobalScope`, swallowed exceptions
+- libraries, permissions or features that are not in `SPEC.md`
+- secrets in git (`google-services.json`, keys)
+
+## How to work
+
+- Plan first. Build one screen at a time, and run the build after each one.
+- Keep the code simple: we must be able to explain every line.
+- When done, list every file you changed, and say what you ran and what you did not.
+- Do not write `REVIEW_LOG.md` entries on your own. We decide what goes in.
+- When unsure, ask. Do not guess.
