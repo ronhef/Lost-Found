@@ -1,3 +1,5 @@
 <resources>
     <string name="app_name">LostFound</string>
+    <string name="item_id">ID: %1$s</string>
+    <string name="returned">Returned</string>
 </resources>
