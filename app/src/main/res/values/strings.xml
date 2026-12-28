@@ -5,4 +5,14 @@
     <string name="items_list">Items List</string>
     <string name="new_item">New Item</string>
     <string name="no_items">No items yet. Tap + to add one.</string>
+    <string name="title">Title</string>
+    <string name="id">ID</string>
+    <string name="phone">Phone</string>
+    <string name="location">Location</string>
+    <string name="cancel">Cancel</string>
+    <string name="save">Save</string>
+    <string name="back">Back</string>
+    <string name="error_required">This field is required</string>
+    <string name="error_id_taken">Another item already uses this ID</string>
+    <string name="error_not_saved">Not saved. Check the fields above.</string>
 </resources>

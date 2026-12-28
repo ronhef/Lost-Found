@@ -1,5 +1,6 @@
 package lost.and.found
 
+import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -21,7 +22,9 @@ class MainActivity : ComponentActivity() {
                     onReturnedChange = { item, returned ->
                         Model.update(item.id, item.copy(returned = returned))
                     },
-                    onAddClick = {} // Will open the new item screen.
+                    onAddClick = {
+                        startActivity(Intent(this, NewItemActivity::class.java))
+                    }
                 )
             }
         }
