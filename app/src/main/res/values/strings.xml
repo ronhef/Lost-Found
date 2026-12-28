@@ -2,4 +2,7 @@
     <string name="app_name">LostFound</string>
     <string name="item_id">ID: %1$s</string>
     <string name="returned">Returned</string>
+    <string name="items_list">Items List</string>
+    <string name="new_item">New Item</string>
+    <string name="no_items">No items yet. Tap + to add one.</string>
 </resources>
