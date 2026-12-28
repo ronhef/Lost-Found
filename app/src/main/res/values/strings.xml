@@ -20,4 +20,6 @@
     <string name="yes">Yes</string>
     <string name="no">No</string>
     <string name="item_not_found">Item not found</string>
+    <string name="edit_item">Edit Item</string>
+    <string name="delete">Delete</string>
 </resources>
