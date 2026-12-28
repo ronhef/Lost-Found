@@ -21,11 +21,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.dp
 import lost.and.found.R
 import lost.and.found.model.Item
 import lost.and.found.ui.preview.ThemePreviews
 import lost.and.found.ui.theme.LostFoundTheme
+import lost.and.found.ui.theme.Sizes
 import lost.and.found.ui.theme.spacing
 
 // The items list screen. It only shows the items and reports taps.
@@ -61,14 +61,14 @@ fun ItemsListScreen(
                 )
             } else {
                 LazyColumn(
-                    // On a tablet the list stays 600 dp wide, in the middle.
-                    modifier = Modifier.align(Alignment.TopCenter).widthIn(max = 600.dp),
+                    // On a tablet the list stays in the middle and does not fill the width.
+                    modifier = Modifier.align(Alignment.TopCenter).widthIn(max = Sizes.contentMaxWidth),
                     // The space at the bottom lets the last row scroll above the + button.
                     contentPadding = PaddingValues(
                         start = MaterialTheme.spacing.l,
                         top = MaterialTheme.spacing.s,
                         end = MaterialTheme.spacing.l,
-                        bottom = 88.dp
+                        bottom = Sizes.addButtonRoom
                     ),
                     verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.s)
                 ) {
