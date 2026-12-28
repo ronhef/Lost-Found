@@ -18,7 +18,13 @@ class MainActivity : ComponentActivity() {
             LostFoundTheme {
                 ItemsListScreen(
                     items = Model.items,
-                    onItemClick = {}, // Will open the item details screen.
+                    onItemClick = { item ->
+                        // Only the id goes to the next screen, never the whole item.
+                        startActivity(
+                            Intent(this, ItemDetailsActivity::class.java)
+                                .putExtra(ItemDetailsActivity.EXTRA_ID, item.id)
+                        )
+                    },
                     onReturnedChange = { item, returned ->
                         Model.update(item.id, item.copy(returned = returned))
                     },
