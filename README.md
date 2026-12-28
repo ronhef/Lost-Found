@@ -3,7 +3,7 @@
 A simple board of lost and found items, in Kotlin and Jetpack Compose.
 Assignment 2, Mobile Application Development (681180), Colman College, 2026-27.
 
-**Screen recording (1-3 minutes):** TODO: add the link
+**Screen recording (1-3 minutes):** [watch it on Google Drive](https://drive.google.com/file/d/1EcDDywzokpAOGhq3qkjX4zmKQIZRq8BX/view?usp=sharing)
 
 ## The screens
 
