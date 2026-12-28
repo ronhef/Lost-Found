@@ -20,11 +20,11 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.dp
 import lost.and.found.R
 import lost.and.found.model.Item
 import lost.and.found.ui.preview.ThemePreviews
 import lost.and.found.ui.theme.LostFoundTheme
+import lost.and.found.ui.theme.Sizes
 import lost.and.found.ui.theme.spacing
 
 // One row of the items list. It only shows the item and reports taps.
@@ -45,7 +45,7 @@ fun ItemRow(
             Icon(
                 painter = painterResource(R.drawable.item_picture),
                 contentDescription = null,
-                modifier = Modifier.size(48.dp)
+                modifier = Modifier.size(Sizes.rowPicture)
             )
             // weight(1f): the texts take the width that is left.
             Column(modifier = Modifier.weight(1f)) {
