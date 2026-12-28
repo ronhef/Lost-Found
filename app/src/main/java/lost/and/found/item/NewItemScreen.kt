@@ -29,11 +29,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import lost.and.found.R
 import lost.and.found.model.Item
 import lost.and.found.ui.preview.ThemePreviews
 import lost.and.found.ui.theme.LostFoundTheme
+import lost.and.found.ui.theme.Sizes
 import lost.and.found.ui.theme.spacing
 
 // The new item form. onSave returns false when another item already uses the id.
@@ -92,11 +92,11 @@ fun NewItemScreen(
             modifier = Modifier.fillMaxSize().padding(innerPadding),
             contentAlignment = Alignment.TopCenter
         ) {
-            // On a tablet the form stays 600 dp wide, in the middle.
+            // On a tablet the form stays in the middle and does not fill the width.
             // SpaceBetween puts the buttons at the bottom. On a short screen everything scrolls.
             Column(
                 modifier = Modifier
-                    .widthIn(max = 600.dp)
+                    .widthIn(max = Sizes.contentMaxWidth)
                     .fillMaxHeight()
                     .verticalScroll(rememberScrollState())
                     .padding(MaterialTheme.spacing.l),

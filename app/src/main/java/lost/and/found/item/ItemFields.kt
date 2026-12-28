@@ -21,10 +21,10 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.unit.dp
 import lost.and.found.R
 import lost.and.found.ui.preview.ThemePreviews
 import lost.and.found.ui.theme.LostFoundTheme
+import lost.and.found.ui.theme.Sizes
 import lost.and.found.ui.theme.spacing
 
 // The picture and the fields of an item. It holds no state: the screen owns the values.
@@ -52,7 +52,7 @@ fun ItemFields(
         Icon(
             painter = painterResource(R.drawable.item_picture),
             contentDescription = null,
-            modifier = Modifier.size(72.dp)
+            modifier = Modifier.size(Sizes.formPicture)
         )
         ItemTextField(stringResource(R.string.title), title, onTitleChange, showRequired)
         ItemTextField(stringResource(R.string.id), id, onIdChange, showRequired, idTaken = idTaken)
