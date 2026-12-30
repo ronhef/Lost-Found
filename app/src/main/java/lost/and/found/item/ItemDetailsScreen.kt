@@ -3,27 +3,30 @@ package lost.and.found.item
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import lost.and.found.R
 import lost.and.found.model.Item
 import lost.and.found.ui.preview.ThemePreviews
@@ -31,11 +34,11 @@ import lost.and.found.ui.theme.LostFoundTheme
 import lost.and.found.ui.theme.Sizes
 import lost.and.found.ui.theme.spacing
 
-// The details of one item, read only. item is null when the id is not found.
+// The details of one item, read only.
 @OptIn(ExperimentalMaterial3Api::class) // TopAppBar is still marked experimental.
 @Composable
 fun ItemDetailsScreen(
-    item: Item?,
+    uiState: ItemDetailsUiState,
     onBack: () -> Unit,
     onEdit: () -> Unit
 ) {
@@ -50,6 +53,14 @@ fun ItemDetailsScreen(
                             contentDescription = stringResource(R.string.back)
                         )
                     }
+                },
+                actions = {
+                    // There is nothing to edit when the item is not found.
+                    if (uiState is ItemDetailsUiState.Content) {
+                        TextButton(onClick = onEdit) {
+                            Text(stringResource(R.string.edit))
+                        }
+                    }
                 }
             )
         }
@@ -58,44 +69,34 @@ fun ItemDetailsScreen(
             modifier = Modifier.fillMaxSize().padding(innerPadding),
             contentAlignment = Alignment.TopCenter
         ) {
-            if (item == null) {
-                Text(
+            when (uiState) {
+                ItemDetailsUiState.NotFound -> Text(
                     text = stringResource(R.string.item_not_found),
                     style = MaterialTheme.typography.bodyLarge,
                     modifier = Modifier.padding(MaterialTheme.spacing.l)
                 )
-            } else {
-                // SpaceBetween puts the button at the bottom. On a short screen everything scrolls.
-                Column(
+
+                // On a short screen the fields scroll.
+                is ItemDetailsUiState.Content -> Column(
                     modifier = Modifier
                         .widthIn(max = Sizes.contentMaxWidth)
-                        .fillMaxHeight()
+                        .fillMaxWidth()
                         .verticalScroll(rememberScrollState())
                         .padding(MaterialTheme.spacing.l),
-                    verticalArrangement = Arrangement.SpaceBetween
+                    verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.m)
                 ) {
-                    Column(verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.m)) {
-                        // The picture is decoration, so a screen reader skips it.
-                        Icon(
-                            painter = painterResource(R.drawable.item_picture),
-                            contentDescription = null,
-                            modifier = Modifier.size(Sizes.formPicture)
-                        )
-                        DetailField(stringResource(R.string.title), item.title)
-                        DetailField(stringResource(R.string.id), item.id)
-                        DetailField(stringResource(R.string.phone), item.phone)
-                        DetailField(stringResource(R.string.location), item.location)
-                        DetailField(
-                            label = stringResource(R.string.returned),
-                            value = stringResource(if (item.returned) R.string.yes else R.string.no)
-                        )
-                    }
-                    Button(
-                        onClick = onEdit,
-                        modifier = Modifier.fillMaxWidth().padding(top = MaterialTheme.spacing.s)
-                    ) {
-                        Text(stringResource(R.string.edit))
-                    }
+                    val item = uiState.item
+                    // The picture is decoration, so a screen reader skips it.
+                    Icon(
+                        painter = painterResource(R.drawable.item_picture),
+                        contentDescription = null,
+                        modifier = Modifier.size(Sizes.formPicture)
+                    )
+                    DetailField(stringResource(R.string.title), item.title)
+                    DetailField(stringResource(R.string.id), item.id)
+                    DetailField(stringResource(R.string.phone), item.phone)
+                    DetailField(stringResource(R.string.location), item.location)
+                    ReturnedField(item.returned)
                 }
             }
         }
@@ -111,12 +112,31 @@ private fun DetailField(label: String, value: String) {
     }
 }
 
+// The checkbox only shows the value: it cannot be changed here.
+@Composable
+private fun ReturnedField(returned: Boolean) {
+    Row(
+        // A screen reader reads the word and the checkbox together.
+        modifier = Modifier.toggleable(
+            value = returned,
+            enabled = false,
+            role = Role.Checkbox,
+            onValueChange = {}
+        ),
+        horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.m),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Checkbox(checked = returned, onCheckedChange = null)
+        Text(text = stringResource(R.string.returned), style = MaterialTheme.typography.bodyLarge)
+    }
+}
+
 @ThemePreviews
 @Composable
 private fun ItemDetailsPreview() {
     val item = Item(title = "Black backpack", id = "LF-1024", phone = "050", location = "Library")
     LostFoundTheme {
-        ItemDetailsScreen(item, onBack = {}, onEdit = {})
+        ItemDetailsScreen(ItemDetailsUiState.Content(item), onBack = {}, onEdit = {})
     }
 }
 
@@ -124,6 +144,6 @@ private fun ItemDetailsPreview() {
 @Composable
 private fun ItemNotFoundPreview() {
     LostFoundTheme {
-        ItemDetailsScreen(null, onBack = {}, onEdit = {})
+        ItemDetailsScreen(ItemDetailsUiState.NotFound, onBack = {}, onEdit = {})
     }
 }

@@ -13,6 +13,7 @@ import androidx.navigation.toRoute
 import lost.and.found.data.ItemRepository
 import lost.and.found.item.EditItemScreen
 import lost.and.found.item.ItemDetailsScreen
+import lost.and.found.item.ItemDetailsViewModel
 import lost.and.found.item.ItemsListScreen
 import lost.and.found.item.ItemsListViewModel
 import lost.and.found.item.NewItemScreen
@@ -60,10 +61,10 @@ fun LostFoundNavHost(repository: ItemRepository) {
 
         composable<ItemDetailsRoute> { entry ->
             val id = entry.toRoute<ItemDetailsRoute>().id
-            // Collected, so the screen redraws when the item changes.
-            val items by repository.items.collectAsStateWithLifecycle()
+            val viewModel = viewModel { ItemDetailsViewModel(id, repository) }
+            val uiState by viewModel.uiState.collectAsStateWithLifecycle()
             ItemDetailsScreen(
-                item = items.find { it.id == id },
+                uiState = uiState,
                 onBack = { if (entry.isOnTop()) navController.popBackStack() },
                 onEdit = {
                     if (entry.isOnTop()) navController.navigate(EditItemRoute(id))

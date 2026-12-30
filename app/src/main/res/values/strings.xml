@@ -17,8 +17,6 @@
     <string name="error_not_saved">Not saved. Check the fields above.</string>
     <string name="item_details">Item Details</string>
     <string name="edit">Edit</string>
-    <string name="yes">Yes</string>
-    <string name="no">No</string>
     <string name="item_not_found">Item not found</string>
     <string name="edit_item">Edit Item</string>
     <string name="delete">Delete</string>
