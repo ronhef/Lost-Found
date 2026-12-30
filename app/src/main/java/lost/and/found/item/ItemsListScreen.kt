@@ -9,8 +9,8 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -28,29 +28,33 @@ import lost.and.found.ui.theme.LostFoundTheme
 import lost.and.found.ui.theme.Sizes
 import lost.and.found.ui.theme.spacing
 
-// The items list screen. It only shows the items and reports taps.
+// The items list screen. It only shows the state and reports what the user did.
 @OptIn(ExperimentalMaterial3Api::class) // TopAppBar is still marked experimental.
 @Composable
 fun ItemsListScreen(
-    items: List<Item>,
+    uiState: ItemsListUiState,
+    onEvent: (ItemsListEvent) -> Unit,
     onItemClick: (Item) -> Unit,
-    onReturnedChange: (Item, Boolean) -> Unit,
     onAddClick: () -> Unit
 ) {
     Scaffold(
-        topBar = { TopAppBar(title = { Text(stringResource(R.string.items_list)) }) },
-        floatingActionButton = {
-            FloatingActionButton(onClick = onAddClick) {
-                Icon(
-                    painter = painterResource(R.drawable.ic_add),
-                    contentDescription = stringResource(R.string.new_item)
-                )
-            }
+        topBar = {
+            TopAppBar(
+                title = { Text(stringResource(R.string.items_list)) },
+                actions = {
+                    IconButton(onClick = onAddClick) {
+                        Icon(
+                            painter = painterResource(R.drawable.ic_add),
+                            contentDescription = stringResource(R.string.new_item)
+                        )
+                    }
+                }
+            )
         }
     ) { innerPadding ->
         // innerPadding keeps the content below the title bar.
         Box(modifier = Modifier.fillMaxSize().padding(innerPadding)) {
-            if (items.isEmpty()) {
+            if (uiState.items.isEmpty()) {
                 Text(
                     text = stringResource(R.string.no_items),
                     style = MaterialTheme.typography.bodyLarge,
@@ -63,20 +67,19 @@ fun ItemsListScreen(
                 LazyColumn(
                     // On a tablet the list stays in the middle and does not fill the width.
                     modifier = Modifier.align(Alignment.TopCenter).widthIn(max = Sizes.contentMaxWidth),
-                    // The space at the bottom lets the last row scroll above the + button.
                     contentPadding = PaddingValues(
-                        start = MaterialTheme.spacing.l,
-                        top = MaterialTheme.spacing.s,
-                        end = MaterialTheme.spacing.l,
-                        bottom = Sizes.addButtonRoom
+                        horizontal = MaterialTheme.spacing.l,
+                        vertical = MaterialTheme.spacing.s
                     ),
                     verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.s)
                 ) {
-                    items(items, key = { it.id }) { item ->
+                    items(uiState.items, key = { it.id }) { item ->
                         ItemRow(
                             item = item,
                             onClick = { onItemClick(item) },
-                            onReturnedChange = { returned -> onReturnedChange(item, returned) }
+                            onReturnedChange = { returned ->
+                                onEvent(ItemsListEvent.ReturnedChanged(item, returned))
+                            }
                         )
                     }
                 }
@@ -93,7 +96,7 @@ private fun ItemsListPreview() {
         Item(title = "Student card", id = "LF-1025", phone = "050", location = "Gym", returned = true)
     )
     LostFoundTheme {
-        ItemsListScreen(items, onItemClick = {}, onReturnedChange = { _, _ -> }, onAddClick = {})
+        ItemsListScreen(ItemsListUiState(items), onEvent = {}, onItemClick = {}, onAddClick = {})
     }
 }
 
@@ -101,6 +104,6 @@ private fun ItemsListPreview() {
 @Composable
 private fun EmptyItemsListPreview() {
     LostFoundTheme {
-        ItemsListScreen(emptyList(), onItemClick = {}, onReturnedChange = { _, _ -> }, onAddClick = {})
+        ItemsListScreen(ItemsListUiState(), onEvent = {}, onItemClick = {}, onAddClick = {})
     }
 }

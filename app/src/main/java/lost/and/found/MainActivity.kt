@@ -15,12 +15,14 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        // The one repository, created by the Application.
+        val repository = (application as LostFoundApplication).repository
         setContent {
             LostFoundTheme {
                 // The window behind the screens is always light. Without the Surface it would
                 // show through in dark mode while one screen fades into the next.
                 Surface(modifier = Modifier.fillMaxSize()) {
-                    LostFoundNavHost()
+                    LostFoundNavHost(repository)
                 }
             }
         }
