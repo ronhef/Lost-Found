@@ -29,3 +29,9 @@
 - **What the agent got wrong:** the code that removes spaces and looks for empty fields was written inside `NewItemScreen`. It had no test, and the edit screen would have needed a copy of it. Lecture 4 puts this kind of logic in a pure function with a unit test.
 - **How we noticed:** in the same review, when the code was compared with the lectures.
 - **How we fixed it:** two small functions in `Item`, `trimmed()` and `isComplete()`, with tests in `ItemTest`.
+
+## 6 · Navigation: a quick second tap deleted the item
+
+- **What the agent got wrong:** in the first version of the move to a `NavHost`, a screen that was fading out still got taps. Cancel and then a quick Delete deleted the item.
+- **How we noticed:** in a second review of the code. The first checks on the emulator had passed, because they did not include a quick tap on another button.
+- **How we fixed it:** only the screen on top of the back stack may act (`isOnTop()` in `LostFoundNavHost.kt`).
