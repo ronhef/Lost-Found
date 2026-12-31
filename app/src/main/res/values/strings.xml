@@ -20,4 +20,6 @@
     <string name="item_not_found">Item not found</string>
     <string name="edit_item">Edit Item</string>
     <string name="delete">Delete</string>
+    <string name="saved_message">The item was saved.</string>
+    <string name="ok">OK</string>
 </resources>

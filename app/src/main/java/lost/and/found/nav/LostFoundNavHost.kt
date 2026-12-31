@@ -1,9 +1,10 @@
 package lost.and.found.nav
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavBackStackEntry
 import androidx.navigation.compose.NavHost
@@ -12,11 +13,14 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
 import lost.and.found.data.ItemRepository
 import lost.and.found.item.EditItemScreen
+import lost.and.found.item.EditItemUiState
+import lost.and.found.item.EditItemViewModel
 import lost.and.found.item.ItemDetailsScreen
 import lost.and.found.item.ItemDetailsViewModel
 import lost.and.found.item.ItemsListScreen
 import lost.and.found.item.ItemsListViewModel
 import lost.and.found.item.NewItemScreen
+import lost.and.found.item.NewItemViewModel
 
 // Every screen is a destination here. Only this file navigates: a screen just reports what happened.
 @Composable
@@ -45,17 +49,14 @@ fun LostFoundNavHost(repository: ItemRepository) {
         }
 
         composable<NewItemRoute> { entry ->
+            val viewModel = viewModel { NewItemViewModel(repository, createSavedStateHandle()) }
+            val form by viewModel.uiState.collectAsStateWithLifecycle()
             NewItemScreen(
-                onSave = { item ->
-                    if (entry.isOnTop()) {
-                        val added = repository.add(item)
-                        if (added) navController.popBackStack()
-                        added
-                    } else {
-                        true // The form is already closing: save nothing, show no error.
-                    }
-                },
-                onCancel = { if (entry.isOnTop()) navController.popBackStack() }
+                form = form,
+                // A form that is closing must not save.
+                onEvent = { event -> if (entry.isOnTop()) viewModel.onEvent(event) },
+                onCancel = { if (entry.isOnTop()) navController.popBackStack() },
+                onSavedClose = { if (entry.isOnTop()) navController.popBackStack() }
             )
         }
 
@@ -75,32 +76,31 @@ fun LostFoundNavHost(repository: ItemRepository) {
         composable<EditItemRoute> { entry ->
             // The id before the edit. Save and Delete find the item by it.
             val originalId = entry.toRoute<EditItemRoute>().id
-            // Read once: after a save or a delete the screen must not change on the way out.
-            val item = remember { repository.find(originalId) }
+            val viewModel = viewModel {
+                EditItemViewModel(originalId, repository, createSavedStateHandle())
+            }
+            val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+
+            // Leave because the state says the item is gone, not right after the tap.
+            val deleted = (uiState as? EditItemUiState.Form)?.form?.deleted == true
+            LaunchedEffect(deleted) {
+                // Closes the edit screen and the details of the deleted item.
+                if (deleted) navController.popBackStack<ItemsListRoute>(inclusive = false)
+            }
+
             EditItemScreen(
-                item = item,
-                onSave = { updated ->
+                uiState = uiState,
+                // A screen that is closing must not save or delete.
+                onEvent = { event -> if (entry.isOnTop()) viewModel.onEvent(event) },
+                onCancel = { if (entry.isOnTop()) navController.popBackStack() },
+                onSavedClose = { savedId ->
                     if (entry.isOnTop()) {
-                        val saved = repository.update(originalId, updated)
-                        if (saved) {
-                            // The id may be new, so the old details screen is replaced by a new one.
-                            navController.navigate(ItemDetailsRoute(updated.id)) {
-                                popUpTo<ItemsListRoute>()
-                            }
+                        // The id may be new, so the old details screen is replaced by a new one.
+                        navController.navigate(ItemDetailsRoute(savedId)) {
+                            popUpTo<ItemsListRoute>()
                         }
-                        saved
-                    } else {
-                        true // The form is already closing: save nothing, show no error.
                     }
-                },
-                onDelete = {
-                    if (entry.isOnTop()) {
-                        repository.delete(originalId)
-                        // Closes the edit screen and the details of the deleted item.
-                        navController.popBackStack<ItemsListRoute>(inclusive = false)
-                    }
-                },
-                onCancel = { if (entry.isOnTop()) navController.popBackStack() }
+                }
             )
         }
     }

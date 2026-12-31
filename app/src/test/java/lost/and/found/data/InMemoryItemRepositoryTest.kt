@@ -1,5 +1,6 @@
 package lost.and.found.data
 
+import kotlinx.coroutines.test.runTest
 import lost.and.found.model.Item
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -16,14 +17,14 @@ class InMemoryItemRepositoryTest {
     private val repository = InMemoryItemRepository()
 
     @Test
-    fun addRefusesAnIdThatIsTaken() {
+    fun addRefusesAnIdThatIsTaken() = runTest {
         assertTrue(repository.add(keys))
         assertFalse(repository.add(bottle.copy(id = "1")))
         assertEquals(listOf(keys), repository.items.value)
     }
 
     @Test
-    fun updateChangesTheIdWithoutCreatingASecondItem() {
+    fun updateChangesTheIdWithoutCreatingASecondItem() = runTest {
         repository.add(keys)
         assertTrue(repository.update("1", keys.copy(id = "9")))
         assertEquals(listOf(keys.copy(id = "9")), repository.items.value)
@@ -31,14 +32,14 @@ class InMemoryItemRepositoryTest {
     }
 
     @Test
-    fun updateKeepsTheSameId() {
+    fun updateKeepsTheSameId() = runTest {
         repository.add(keys)
         assertTrue(repository.update("1", keys.copy(returned = true)))
         assertEquals(listOf(keys.copy(returned = true)), repository.items.value)
     }
 
     @Test
-    fun updateRefusesTheIdOfAnotherItem() {
+    fun updateRefusesTheIdOfAnotherItem() = runTest {
         repository.add(keys)
         repository.add(bottle)
         assertFalse(repository.update("1", keys.copy(id = "2")))
@@ -46,14 +47,14 @@ class InMemoryItemRepositoryTest {
     }
 
     @Test
-    fun updateOfAMissingItemChangesNothing() {
+    fun updateOfAMissingItemChangesNothing() = runTest {
         repository.add(keys)
         assertFalse(repository.update("7", bottle))
         assertEquals(listOf(keys), repository.items.value)
     }
 
     @Test
-    fun deleteRemovesOnlyThatItem() {
+    fun deleteRemovesOnlyThatItem() = runTest {
         repository.add(keys)
         repository.add(bottle)
         repository.delete("1")
