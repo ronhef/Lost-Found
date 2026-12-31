@@ -1,21 +1,25 @@
 package lost.and.found.nav
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavBackStackEntry
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
+import lost.and.found.data.ItemRepository
 import lost.and.found.item.EditItemScreen
 import lost.and.found.item.ItemDetailsScreen
 import lost.and.found.item.ItemsListScreen
+import lost.and.found.item.ItemsListViewModel
 import lost.and.found.item.NewItemScreen
-import lost.and.found.model.Model
 
 // Every screen is a destination here. Only this file navigates: a screen just reports what happened.
 @Composable
-fun LostFoundNavHost() {
+fun LostFoundNavHost(repository: ItemRepository) {
     val navController = rememberNavController()
 
     // A screen that is fading out still gets taps. Only the screen on top of the back stack may act,
@@ -24,13 +28,14 @@ fun LostFoundNavHost() {
 
     NavHost(navController = navController, startDestination = ItemsListRoute) {
         composable<ItemsListRoute> { entry ->
+            // Created once for this destination, so it survives rotation.
+            val viewModel = viewModel { ItemsListViewModel(repository) }
+            val uiState by viewModel.uiState.collectAsStateWithLifecycle()
             ItemsListScreen(
-                items = Model.items,
+                uiState = uiState,
+                onEvent = viewModel::onEvent,
                 onItemClick = { item ->
                     if (entry.isOnTop()) navController.navigate(ItemDetailsRoute(item.id))
-                },
-                onReturnedChange = { item, returned ->
-                    Model.update(item.id, item.copy(returned = returned))
                 },
                 onAddClick = {
                     if (entry.isOnTop()) navController.navigate(NewItemRoute)
@@ -42,7 +47,7 @@ fun LostFoundNavHost() {
             NewItemScreen(
                 onSave = { item ->
                     if (entry.isOnTop()) {
-                        val added = Model.add(item)
+                        val added = repository.add(item)
                         if (added) navController.popBackStack()
                         added
                     } else {
@@ -55,8 +60,10 @@ fun LostFoundNavHost() {
 
         composable<ItemDetailsRoute> { entry ->
             val id = entry.toRoute<ItemDetailsRoute>().id
+            // Collected, so the screen redraws when the item changes.
+            val items by repository.items.collectAsStateWithLifecycle()
             ItemDetailsScreen(
-                item = Model.find(id),
+                item = items.find { it.id == id },
                 onBack = { if (entry.isOnTop()) navController.popBackStack() },
                 onEdit = {
                     if (entry.isOnTop()) navController.navigate(EditItemRoute(id))
@@ -68,12 +75,12 @@ fun LostFoundNavHost() {
             // The id before the edit. Save and Delete find the item by it.
             val originalId = entry.toRoute<EditItemRoute>().id
             // Read once: after a save or a delete the screen must not change on the way out.
-            val item = remember { Model.find(originalId) }
+            val item = remember { repository.find(originalId) }
             EditItemScreen(
                 item = item,
                 onSave = { updated ->
                     if (entry.isOnTop()) {
-                        val saved = Model.update(originalId, updated)
+                        val saved = repository.update(originalId, updated)
                         if (saved) {
                             // The id may be new, so the old details screen is replaced by a new one.
                             navController.navigate(ItemDetailsRoute(updated.id)) {
@@ -87,7 +94,7 @@ fun LostFoundNavHost() {
                 },
                 onDelete = {
                     if (entry.isOnTop()) {
-                        Model.delete(originalId)
+                        repository.delete(originalId)
                         // Closes the edit screen and the details of the deleted item.
                         navController.popBackStack<ItemsListRoute>(inclusive = false)
                     }
