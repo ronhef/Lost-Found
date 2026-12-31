@@ -14,7 +14,7 @@ data class ItemsListUiState(val items: List<Item> = emptyList())
 
 // What the user can do here that changes data. Moving between screens is the NavHost's job.
 sealed interface ItemsListEvent {
-    data class ReturnedChanged(val item: Item, val returned: Boolean) : ItemsListEvent
+    data class ReturnedChanged(val id: String, val returned: Boolean) : ItemsListEvent
 }
 
 // The "brain" of the list screen. It survives rotation.
@@ -33,10 +33,11 @@ class ItemsListViewModel(private val repository: ItemRepository) : ViewModel() {
     // The only way in.
     fun onEvent(event: ItemsListEvent) {
         when (event) {
-            is ItemsListEvent.ReturnedChanged -> repository.update(
-                originalId = event.item.id,
-                updated = event.item.copy(returned = event.returned)
-            )
+            is ItemsListEvent.ReturnedChanged -> {
+                // Change the item as the repository has it now, not as the screen last saw it.
+                val item = repository.find(event.id) ?: return
+                repository.update(event.id, item.copy(returned = event.returned))
+            }
         }
     }
 }

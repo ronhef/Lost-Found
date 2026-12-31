@@ -78,7 +78,7 @@ fun ItemsListScreen(
                             item = item,
                             onClick = { onItemClick(item) },
                             onReturnedChange = { returned ->
-                                onEvent(ItemsListEvent.ReturnedChanged(item, returned))
+                                onEvent(ItemsListEvent.ReturnedChanged(item.id, returned))
                             }
                         )
                     }

@@ -48,7 +48,7 @@ class ItemsListViewModelTest {
         repository.add(keys)
         val viewModel = ItemsListViewModel(repository)
 
-        viewModel.onEvent(ItemsListEvent.ReturnedChanged(keys, returned = true))
+        viewModel.onEvent(ItemsListEvent.ReturnedChanged(keys.id, returned = true))
 
         assertEquals(listOf(keys.copy(returned = true)), repository.items.value)
     }
