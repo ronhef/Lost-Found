@@ -96,17 +96,7 @@ private fun EditItemForm(
             .padding(MaterialTheme.spacing.l),
         verticalArrangement = Arrangement.SpaceBetween
     ) {
-        ItemFields(
-            title = form.title, onTitleChange = { onEvent(ItemFormEvent.TitleChanged(it)) },
-            id = form.id, onIdChange = { onEvent(ItemFormEvent.IdChanged(it)) },
-            phone = form.phone, onPhoneChange = { onEvent(ItemFormEvent.PhoneChanged(it)) },
-            location = form.location,
-            onLocationChange = { onEvent(ItemFormEvent.LocationChanged(it)) },
-            returned = form.returned,
-            onReturnedChange = { onEvent(ItemFormEvent.ReturnedChanged(it)) },
-            showRequired = form.showRequired,
-            idTaken = form.idTaken
-        )
+        ItemFields(form, onEvent)
         Column(
             modifier = Modifier.padding(top = MaterialTheme.spacing.s),
             verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.s)

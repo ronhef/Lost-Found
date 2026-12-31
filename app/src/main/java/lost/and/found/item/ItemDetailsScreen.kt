@@ -27,6 +27,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import java.time.LocalDate
+import java.time.LocalTime
 import lost.and.found.R
 import lost.and.found.model.Item
 import lost.and.found.ui.preview.ThemePreviews
@@ -97,6 +99,8 @@ fun ItemDetailsScreen(
                     DetailField(stringResource(R.string.phone), item.phone)
                     DetailField(stringResource(R.string.location), item.location)
                     ReturnedField(item.returned)
+                    DetailField(stringResource(R.string.date), item.date.toText())
+                    DetailField(stringResource(R.string.time), item.time.toText())
                 }
             }
         }
@@ -134,7 +138,10 @@ private fun ReturnedField(returned: Boolean) {
 @ThemePreviews
 @Composable
 private fun ItemDetailsPreview() {
-    val item = Item(title = "Black backpack", id = "LF-1024", phone = "050", location = "Library")
+    val item = Item(
+        title = "Black backpack", id = "LF-1024", phone = "050", location = "Library",
+        date = LocalDate.of(2026, 3, 5), time = LocalTime.of(10, 15)
+    )
     LostFoundTheme {
         ItemDetailsScreen(ItemDetailsUiState.Content(item), onBack = {}, onEdit = {})
     }

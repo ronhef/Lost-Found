@@ -21,6 +21,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
+import java.time.LocalDate
+import java.time.LocalTime
 import lost.and.found.R
 import lost.and.found.model.Item
 import lost.and.found.ui.preview.ThemePreviews
@@ -92,8 +94,14 @@ fun ItemsListScreen(
 @Composable
 private fun ItemsListPreview() {
     val items = listOf(
-        Item(title = "Black backpack", id = "LF-1024", phone = "050", location = "Library"),
-        Item(title = "Student card", id = "LF-1025", phone = "050", location = "Gym", returned = true)
+        Item(
+            title = "Black backpack", id = "LF-1024", phone = "050", location = "Library",
+            date = LocalDate.of(2026, 3, 5), time = LocalTime.of(10, 15)
+        ),
+        Item(
+            title = "Student card", id = "LF-1025", phone = "050", location = "Gym", returned = true,
+            date = LocalDate.of(2026, 3, 5), time = LocalTime.of(10, 15)
+        )
     )
     LostFoundTheme {
         ItemsListScreen(ItemsListUiState(items), onEvent = {}, onItemClick = {}, onAddClick = {})
