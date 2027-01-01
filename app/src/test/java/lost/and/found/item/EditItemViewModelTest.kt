@@ -1,6 +1,8 @@
 package lost.and.found.item
 
 import androidx.lifecycle.SavedStateHandle
+import java.time.LocalDate
+import java.time.LocalTime
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runTest
 import lost.and.found.data.InMemoryItemRepository
@@ -16,8 +18,14 @@ class EditItemViewModelTest {
     @get:Rule
     val mainDispatcher = MainDispatcherRule()
 
-    private val keys = Item(title = "Keys", id = "1", phone = "050", location = "Library")
-    private val bottle = Item(title = "Bottle", id = "2", phone = "052", location = "Gym")
+    private val keys = Item(
+        title = "Keys", id = "1", phone = "050", location = "Library",
+        date = LocalDate.of(2026, 3, 5), time = LocalTime.of(10, 15)
+    )
+    private val bottle = Item(
+        title = "Bottle", id = "2", phone = "052", location = "Gym",
+        date = LocalDate.of(2026, 3, 5), time = LocalTime.of(10, 15)
+    )
     private val repository = InMemoryItemRepository()
 
     // Two items, and the edit screen of the first one.
@@ -59,6 +67,18 @@ class EditItemViewModelTest {
 
         assertEquals("9", viewModel.form().savedId)
         assertEquals(listOf(keys.copy(id = "9"), bottle), repository.items.value)
+    }
+
+    @Test
+    fun aNewDateAndTimeAreSaved() = runTest {
+        val viewModel = openKeys()
+
+        viewModel.onEvent(ItemFormEvent.DateChanged(LocalDate.of(2026, 4, 1)))
+        viewModel.onEvent(ItemFormEvent.TimeChanged(LocalTime.of(18, 30)))
+        viewModel.onEvent(ItemFormEvent.Save)
+
+        val changed = keys.copy(date = LocalDate.of(2026, 4, 1), time = LocalTime.of(18, 30))
+        assertEquals(listOf(changed, bottle), repository.items.value)
     }
 
     @Test

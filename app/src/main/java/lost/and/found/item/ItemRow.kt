@@ -20,6 +20,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
+import java.time.LocalDate
+import java.time.LocalTime
 import lost.and.found.R
 import lost.and.found.model.Item
 import lost.and.found.ui.preview.ThemePreviews
@@ -73,7 +75,10 @@ fun ItemRow(
 @ThemePreviews
 @Composable
 private fun ItemRowPreview() {
-    val short = Item(title = "Blue water bottle", id = "1", phone = "050", location = "Library")
+    val short = Item(
+        title = "Blue water bottle", id = "1", phone = "050", location = "Library",
+        date = LocalDate.of(2026, 3, 5), time = LocalTime.of(10, 15)
+    )
     val long = short.copy(
         title = "Grey hoodie with a university logo and a set of keys in the front pocket",
         id = "2",

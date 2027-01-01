@@ -1,5 +1,7 @@
 package lost.and.found.data
 
+import java.time.LocalDate
+import java.time.LocalTime
 import kotlinx.coroutines.test.runTest
 import lost.and.found.model.Item
 import org.junit.Assert.assertEquals
@@ -10,8 +12,14 @@ import org.junit.Test
 
 class InMemoryItemRepositoryTest {
 
-    private val keys = Item(title = "Keys", id = "1", phone = "050", location = "Library")
-    private val bottle = Item(title = "Bottle", id = "2", phone = "052", location = "Gym")
+    private val keys = Item(
+        title = "Keys", id = "1", phone = "050", location = "Library",
+        date = LocalDate.of(2026, 3, 5), time = LocalTime.of(10, 15)
+    )
+    private val bottle = Item(
+        title = "Bottle", id = "2", phone = "052", location = "Gym",
+        date = LocalDate.of(2026, 3, 5), time = LocalTime.of(10, 15)
+    )
 
     // JUnit creates a new instance of this class for every test, so each test starts empty.
     private val repository = InMemoryItemRepository()

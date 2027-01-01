@@ -9,6 +9,8 @@
     <string name="id">ID</string>
     <string name="phone">Phone</string>
     <string name="location">Location</string>
+    <string name="date">Date</string>
+    <string name="time">Time</string>
     <string name="cancel">Cancel</string>
     <string name="save">Save</string>
     <string name="back">Back</string>

@@ -24,7 +24,7 @@ class NewItemViewModel(
 
     private fun save() {
         val item = uiState.value.item
-        if (!item.isComplete()) {
+        if (item == null) {
             saved[FORM] = uiState.value.copy(showRequired = true)
             return
         }

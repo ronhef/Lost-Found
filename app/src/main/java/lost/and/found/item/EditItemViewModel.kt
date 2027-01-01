@@ -53,7 +53,7 @@ class EditItemViewModel(
 
     private fun save() {
         val updated = form.value.item
-        if (!updated.isComplete()) {
+        if (updated == null) {
             saved[FORM] = form.value.copy(showRequired = true)
             return
         }
@@ -80,7 +80,15 @@ class EditItemViewModel(
         if (item == null) {
             ItemFormUiState()
         } else {
-            ItemFormUiState(item.title, item.id, item.phone, item.location, item.returned)
+            ItemFormUiState(
+                title = item.title,
+                id = item.id,
+                phone = item.phone,
+                location = item.location,
+                returned = item.returned,
+                date = item.date,
+                time = item.time
+            )
         }
 
     private companion object {
