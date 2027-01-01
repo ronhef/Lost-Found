@@ -26,6 +26,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import java.time.LocalDate
+import java.time.LocalTime
 import lost.and.found.R
 import lost.and.found.ui.preview.ThemePreviews
 import lost.and.found.ui.theme.LostFoundTheme
@@ -131,7 +133,10 @@ private fun EditItemForm(
 @ThemePreviews
 @Composable
 private fun EditItemPreview() {
-    val form = ItemFormUiState(title = "Black backpack", id = "LF-1024", phone = "050", location = "Library")
+    val form = ItemFormUiState(
+        title = "Black backpack", id = "LF-1024", phone = "050", location = "Library",
+        date = LocalDate.of(2026, 3, 5), time = LocalTime.of(10, 15)
+    )
     LostFoundTheme {
         EditItemScreen(EditItemUiState.Form(form), onEvent = {}, onCancel = {}, onSavedClose = {})
     }
