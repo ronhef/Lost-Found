@@ -21,57 +21,25 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import lost.and.found.R
-import lost.and.found.model.Item
 import lost.and.found.ui.preview.ThemePreviews
 import lost.and.found.ui.theme.LostFoundTheme
 import lost.and.found.ui.theme.Sizes
 import lost.and.found.ui.theme.spacing
 
-// The new item form. onSave returns false when another item already uses the id.
+// The new item form. It only shows the state and reports what the user did.
 @OptIn(ExperimentalMaterial3Api::class) // TopAppBar is still marked experimental.
 @Composable
 fun NewItemScreen(
-    onSave: (Item) -> Boolean,
-    onCancel: () -> Unit
+    form: ItemFormUiState,
+    onEvent: (ItemFormEvent) -> Unit,
+    onCancel: () -> Unit,
+    onSavedClose: () -> Unit
 ) {
-    // rememberSaveable: what the user typed survives rotation.
-    var title by rememberSaveable { mutableStateOf("") }
-    var id by rememberSaveable { mutableStateOf("") }
-    var phone by rememberSaveable { mutableStateOf("") }
-    var location by rememberSaveable { mutableStateOf("") }
-    var returned by rememberSaveable { mutableStateOf(false) }
-    var showRequired by rememberSaveable { mutableStateOf(false) }
-    // The id that was refused. The error disappears when the user types another id.
-    var takenId by rememberSaveable { mutableStateOf<String?>(null) }
-
-    // The item as it is typed right now.
-    val item = Item(
-        title = title,
-        id = id,
-        phone = phone,
-        location = location,
-        returned = returned
-    ).trimmed()
-    val idTaken = item.id == takenId
-    val hasErrors = idTaken || (showRequired && !item.isComplete())
-
-    fun save() {
-        if (!item.isComplete()) {
-            showRequired = true
-        } else if (!onSave(item)) {
-            takenId = item.id
-        }
-    }
-
     Scaffold(
         modifier = Modifier.imePadding(), // The keyboard does not hide the form.
         topBar = {
@@ -103,17 +71,19 @@ fun NewItemScreen(
                 verticalArrangement = Arrangement.SpaceBetween
             ) {
                 ItemFields(
-                    title = title, onTitleChange = { title = it },
-                    id = id, onIdChange = { id = it },
-                    phone = phone, onPhoneChange = { phone = it },
-                    location = location, onLocationChange = { location = it },
-                    returned = returned, onReturnedChange = { returned = it },
-                    showRequired = showRequired,
-                    idTaken = idTaken
+                    title = form.title, onTitleChange = { onEvent(ItemFormEvent.TitleChanged(it)) },
+                    id = form.id, onIdChange = { onEvent(ItemFormEvent.IdChanged(it)) },
+                    phone = form.phone, onPhoneChange = { onEvent(ItemFormEvent.PhoneChanged(it)) },
+                    location = form.location,
+                    onLocationChange = { onEvent(ItemFormEvent.LocationChanged(it)) },
+                    returned = form.returned,
+                    onReturnedChange = { onEvent(ItemFormEvent.ReturnedChanged(it)) },
+                    showRequired = form.showRequired,
+                    idTaken = form.idTaken
                 )
                 Column(modifier = Modifier.padding(top = MaterialTheme.spacing.s)) {
                     // On a short screen the field with the error may be scrolled out of sight.
-                    if (hasErrors) {
+                    if (form.hasErrors) {
                         Text(
                             text = stringResource(R.string.error_not_saved),
                             color = MaterialTheme.colorScheme.error,
@@ -124,7 +94,10 @@ fun NewItemScreen(
                         OutlinedButton(onClick = onCancel, modifier = Modifier.weight(1f)) {
                             Text(stringResource(R.string.cancel))
                         }
-                        Button(onClick = { save() }, modifier = Modifier.weight(1f)) {
+                        Button(
+                            onClick = { onEvent(ItemFormEvent.Save) },
+                            modifier = Modifier.weight(1f)
+                        ) {
                             Text(stringResource(R.string.save))
                         }
                     }
@@ -132,12 +105,16 @@ fun NewItemScreen(
             }
         }
     }
+
+    if (form.savedId != null) {
+        SavedDialog(onClose = onSavedClose)
+    }
 }
 
 @ThemePreviews
 @Composable
 private fun NewItemPreview() {
     LostFoundTheme {
-        NewItemScreen(onSave = { true }, onCancel = {})
+        NewItemScreen(ItemFormUiState(), onEvent = {}, onCancel = {}, onSavedClose = {})
     }
 }

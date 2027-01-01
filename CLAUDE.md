@@ -44,7 +44,7 @@ Lecture 7, "Layers": screen -> ViewModel -> repository. No use cases.
 
 ## UI and state
 
-- Every screen has its own ViewModel: one read-only `uiState` (`StateFlow`) out, one `onEvent` in. The mutable state is private.
+- Every screen has its own ViewModel: one read-only `uiState` (`StateFlow`) out, one `onEvent` in. A screen that changes nothing, like the details, has no `onEvent`. The mutable state is private.
 - Read `uiState` with `collectAsStateWithLifecycle()`, never `collectAsState()`.
 - What the user typed or picked is kept in the ViewModel's `SavedStateHandle`.
 - What only the drawing needs, such as "is the date picker open?", stays in the composable in `rememberSaveable`.

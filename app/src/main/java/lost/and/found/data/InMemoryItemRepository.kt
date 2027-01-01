@@ -10,22 +10,24 @@ class InMemoryItemRepository : ItemRepository {
     private val _items = MutableStateFlow<List<Item>>(emptyList())
     override val items = _items.asStateFlow()
 
-    override fun find(id: String): Item? = _items.value.find { it.id == id }
+    override suspend fun find(id: String) = _items.value.find { it.id == id }
 
-    override fun add(item: Item): Boolean {
-        if (find(item.id) != null) return false
+    override suspend fun add(item: Item): Boolean {
+        if (isTaken(item.id)) return false
         _items.update { list -> list + item }
         return true
     }
 
-    override fun update(originalId: String, updated: Item): Boolean {
-        if (find(originalId) == null) return false
-        if (updated.id != originalId && find(updated.id) != null) return false
+    override suspend fun update(originalId: String, updated: Item): Boolean {
+        if (!isTaken(originalId)) return false
+        if (updated.id != originalId && isTaken(updated.id)) return false
         _items.update { list -> list.map { if (it.id == originalId) updated else it } }
         return true
     }
 
-    override fun delete(id: String) {
+    override suspend fun delete(id: String) {
         _items.update { list -> list.filter { it.id != id } }
     }
+
+    private fun isTaken(id: String) = _items.value.any { it.id == id }
 }

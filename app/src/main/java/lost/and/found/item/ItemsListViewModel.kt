@@ -6,6 +6,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
 import lost.and.found.data.ItemRepository
 import lost.and.found.model.Item
 
@@ -33,9 +34,9 @@ class ItemsListViewModel(private val repository: ItemRepository) : ViewModel() {
     // The only way in.
     fun onEvent(event: ItemsListEvent) {
         when (event) {
-            is ItemsListEvent.ReturnedChanged -> {
+            is ItemsListEvent.ReturnedChanged -> viewModelScope.launch {
                 // Change the item as the repository has it now, not as the screen last saw it.
-                val item = repository.find(event.id) ?: return
+                val item = repository.find(event.id) ?: return@launch
                 repository.update(event.id, item.copy(returned = event.returned))
             }
         }
