@@ -55,7 +55,11 @@ fun LostFoundNavHost(repository: ItemRepository) {
                 form = form,
                 // A form that is closing must not save.
                 onEvent = { event -> if (entry.isOnTop()) viewModel.onEvent(event) },
-                onCancel = { if (entry.isOnTop()) navController.popBackStack() },
+                // After a save only the dialog leaves the form, so a quick Cancel cannot skip it.
+                onCancel = {
+                    val savedId = viewModel.uiState.value.savedId
+                    if (entry.isOnTop() && savedId == null) navController.popBackStack()
+                },
                 onSavedClose = { if (entry.isOnTop()) navController.popBackStack() }
             )
         }
@@ -92,7 +96,11 @@ fun LostFoundNavHost(repository: ItemRepository) {
                 uiState = uiState,
                 // A screen that is closing must not save or delete.
                 onEvent = { event -> if (entry.isOnTop()) viewModel.onEvent(event) },
-                onCancel = { if (entry.isOnTop()) navController.popBackStack() },
+                // After a save only the dialog leaves the form.
+                onCancel = {
+                    val savedId = (viewModel.uiState.value as? EditItemUiState.Form)?.form?.savedId
+                    if (entry.isOnTop() && savedId == null) navController.popBackStack()
+                },
                 onSavedClose = { savedId ->
                     if (entry.isOnTop()) {
                         // The id may be new, so the old details screen is replaced by a new one.
